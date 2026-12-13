@@ -15,7 +15,7 @@ Compare the shortest expression preserving the contract with a concrete rival. C
 |---|---|
 | Is the result fractional? | Integer division truncates before a later cast. Cast an operand before division. Choose rejection or NULL for a zero denominator. Round per item or after summing as the contract requires. Confirm sum and count return types. |
 | Which day owns an event? | For unique boundaries convert consecutive local midnights independently at the business zone and use a half-open instant range. The [clock example](calendar.sql) spans 23 and 25 hours, then checks a repeated midnight. |
-| Which clock does the caller mean? | now() and current_timestamp follow transaction start. statement_timestamp() follows statement start. clock_timestamp() advances within the statement. A lock wait can consume a lease computed too early. |
+| Which clock does the caller mean? | now() and current_timestamp follow transaction start. statement_timestamp() tracks receipt of the latest client command message. Several statements sent together can share it. clock_timestamp() can change within a statement. A lock wait can consume a lease computed too early. |
 | When are two names equal? | Check collation, case, normalization and locale on real examples. length(text) counts characters and octet_length bytes. A displayed grapheme can span several characters. Align lookup and uniqueness expressions. |
 | Can a gap disappear? | range_agg keeps disjoint spans as a multirange. range_merge can cover the gap. Test a point in it. |
 | Do ties share a rank? | Adding a unique ID to rank changes peers. Use a separate total order for output. For last_value over the whole partition specify an ending frame of UNBOUNDED FOLLOWING. |
