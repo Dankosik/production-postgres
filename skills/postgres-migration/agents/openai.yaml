@@ -1,0 +1,6 @@
+interface:
+  display_name: "PostgreSQL Migration"
+  short_description: "Plan compatible changes and recovery on populated tables"
+  default_prompt: "Use $postgres-migration to plan a compatible rollout and recovery for this populated table."
+policy:
+  allow_implicit_invocation: true

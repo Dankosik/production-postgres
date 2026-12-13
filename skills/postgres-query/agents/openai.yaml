@@ -1,0 +1,6 @@
+interface:
+  display_name: "PostgreSQL Query"
+  short_description: "Check SQL results, write effects and access paths"
+  default_prompt: "Use $postgres-query to check this query's result and compare access paths for its workload."
+policy:
+  allow_implicit_invocation: true

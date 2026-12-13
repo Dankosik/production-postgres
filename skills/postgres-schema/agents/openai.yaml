@@ -1,0 +1,6 @@
+interface:
+  display_name: "PostgreSQL Schema"
+  short_description: "Model durable facts, keys and lifecycle rules"
+  default_prompt: "Use $postgres-schema to design a schema for these facts and identify who enforces each rule."
+policy:
+  allow_implicit_invocation: true

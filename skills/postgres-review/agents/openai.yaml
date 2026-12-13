@@ -1,0 +1,6 @@
+interface:
+  display_name: "PostgreSQL Review"
+  short_description: "Challenge a fixed SQL or schema proposal without edits"
+  default_prompt: "Use $postgres-review to review this SQL as supplied and report any reachable contract violation."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "PostgreSQL Transaction"
+  short_description: "Trace competing writes, tenant scope and retries"
+  default_prompt: "Use $postgres-transaction to trace both clients through this transaction and explain what can be retried."
+policy:
+  allow_implicit_invocation: true
