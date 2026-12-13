@@ -56,6 +56,20 @@ def totals(db):
     require(reversed_rows==expected,False)
     print("caught extra duplicate and order-only mutation")
 
+    # A single paid order cannot distinguish partitioned from global ranking.
+    db.sql("INSERT INTO payment VALUES (5,3,10,'captured');")
+    for name, result in [("presence", "1\n3"), ("latest", "1|2\n3|5")]:
+        left, right, end = example("query", name).split(";")
+        require(end, "")
+        for statement in (left, right):
+            require(db.sql(statement + ";"), result)
+    global_rank = """SELECT order_id, id FROM (
+        SELECT order_id, id, row_number() OVER (ORDER BY id DESC) AS position
+        FROM captured
+    ) AS numbered WHERE position=1 ORDER BY order_id;"""
+    require(db.sql(global_rank),"3|5")
+    print("caught missing partition: expected 1|2 and 3|5, got 3|5")
+
 
 def integrity(db):
     db.sql(example("schema","integrity"))
