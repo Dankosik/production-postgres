@@ -13,4 +13,4 @@ Start with the [scope and evidence](../postgres-query/references/decision.md). I
 - Could a retry duplicate the effect? [Commit evidence and reconciliation](references/outcomes.md)
 - Can the next borrower see the previous scope? [Privileges and RLS](references/roles.md)
 
-Follow the shortest consequential interleaving through both clients' replies and a fresh observation of durable state. Include a permitted success. Make any dependence on cooperating writers explicit. Separate what the server guarantees, what a driver delivered and what the business permits next.
+Follow the shortest consequential interleaving through both clients' replies and a fresh observation of durable state. When choosing isolation, show whether the writers collide on the same row or only through a shared rule. Explain what changes when that distinction flips. Include a permitted success and identify any dependence on cooperating writers. Separate what the server guarantees, what a driver delivered and what the business permits next.

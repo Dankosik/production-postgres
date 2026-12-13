@@ -14,8 +14,10 @@ Compare the shortest expression preserving the contract with a concrete rival. C
 | Question | Distinguishing check |
 |---|---|
 | Is the result fractional? | Integer division truncates before a later cast. Cast an operand before division. Choose rejection or NULL for a zero denominator. Round per item or after summing as the contract requires. Confirm sum and count return types. |
-| Which day owns an event? | Convert both local midnight boundaries independently at the business zone and use a half-open instant range. The [clock example](calendar.sql) spans 23 and 25 hours. Adding 24 hours can select the wrong events. |
+| Which day owns an event? | For unique boundaries convert consecutive local midnights independently at the business zone and use a half-open instant range. The [clock example](calendar.sql) spans 23 and 25 hours, then checks a repeated midnight. |
 | Which clock does the caller mean? | now() and current_timestamp follow transaction start. statement_timestamp() follows statement start. clock_timestamp() advances within the statement. A lock wait can consume a lease computed too early. |
 | When are two names equal? | Check collation, case, normalization and locale on real examples. length(text) counts characters and octet_length bytes. A displayed grapheme can span several characters. Align lookup and uniqueness expressions. |
 | Can a gap disappear? | range_agg keeps disjoint spans as a multirange. range_merge can cover the gap. Test a point in it. |
 | Do ties share a rank? | Adding a unique ID to rank changes peers. Use a separate total order for output. For last_value over the whole partition specify an ending frame of UNBOUNDED FOLLOWING. |
+
+If a boundary itself repeats or does not exist, agree on the business rule. In Havana on 2024-11-03 midnight occurred twice. Converting that wall time to one instant can exclude the earlier occurrence. For a report defined by the displayed date, derive the local date from each instant as an oracle. Compare an optimized range against it on both sides of the transition. A local day can even be skipped. Use the same rule for scheduled periods.

@@ -16,6 +16,8 @@ A page token stores an ordering boundary. A PostgreSQL cursor is a named portal 
 
 WITHOUT HOLD needs an explicit transaction and closes at its end. WITH HOLD survives a successful creating commit on the same backend. Budget time, memory and temporary storage for retaining the output. Rollback of the creating transaction discards it. A refcursor returned by PL/pgSQL is a portal name. Fetch on the owning connection while valid. Through transaction pooling use a transaction-scoped portal within the same transaction. A later borrower cannot rely on the same session.
 
+An ordinary read cursor continues the opened query's snapshot. A second standalone Read Committed query can already see newer data. For WHERE CURRENT OF use a suitable non-grouping query over the target, normally with FOR UPDATE. Verify that the cursor is positioned on a row and check the affected identity. Without locking, plan shape can affect whether positioned updates work.
+
 A savepoint rollback closes cursors opened since that savepoint. It neither rewinds an earlier cursor's fetches nor undoes CLOSE. A portal whose execution failed can be unusable. Retry a rejected batch from retained bytes or restart from a durable boundary. Repeating FETCH can silently skip rows.
 
 ## What counts as delivered?

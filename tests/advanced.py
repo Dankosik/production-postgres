@@ -27,6 +27,16 @@ def snapshots(db, example):
     require(db.sql("SELECT units FROM balance ORDER BY account;"), "90\n110")
     print("23514 then 25P02, recovered to savepoint, outer rollback discarded earlier write")
 
+    with db.session() as a, db.session() as b:
+        for c in (a, b):
+            require(c.run("BEGIN ISOLATION LEVEL REPEATABLE READ; "
+                          "SELECT units FROM balance WHERE account=1"), "90")
+        require(a.run("UPDATE balance SET units=89 WHERE account=1; COMMIT"), "")
+        require(b.outcome("UPDATE balance SET units=88 WHERE account=1"), "40001")
+        require(b.outcome("ROLLBACK"), "00000")
+    require(db.sql("SELECT units FROM balance WHERE account=1;"), "89")
+    print("REPEATABLE READ same-row writer rejected 40001")
+
     db.sql("CREATE TABLE duty(id int PRIMARY KEY, active boolean); INSERT INTO duty VALUES(1,true),(2,true);")
     for mode, expected, remaining in [("REPEATABLE READ", "00000", "0"), ("SERIALIZABLE", "40001", "1")]:
         db.sql("UPDATE duty SET active=true;")
@@ -77,9 +87,9 @@ def expressions(db, example):
     require(wrong, "1|[]\n2|[]\n3|[7, 7, 2]")
     for zone in ("UTC", "Asia/Tokyo"):
         require(db.sql(f"SET TIME ZONE '{zone}';\n" + example("query", "calendar")),
-                "2024-03-10|23|f\n2024-11-03|25|f")
+                "2024-03-10|23|f\n2024-11-03|25|f\n2|1")
     require(db.sql(example("query", "operators")), "{1,3}\n{1,2}\n{2}\n{1}\n{2,3}")
-    print("real NULL retained, 23/25 hour days, six index methods defined, predicate results verified")
+    print("real NULL retained, 23/25 hour days, repeated midnight 2 vs 1, six index methods defined")
 
 
 def constraints(db, example):
@@ -94,10 +104,16 @@ def constraints(db, example):
         require(db.sql("SELECT span FROM license_window ORDER BY span;"),
                 "[2026-03-01,2026-04-01)\n[2026-04-01,2026-05-01)")
     db.sql("CREATE TABLE ranks(pos int CONSTRAINT unique_pos UNIQUE DEFERRABLE INITIALLY DEFERRED);")
-    db.sql("BEGIN; INSERT INTO ranks VALUES(1),(1); COMMIT;", error="23505")
-    require(db.sql("SELECT count(*) FROM ranks;"), "0")
-    db.sql("BEGIN; INSERT INTO ranks VALUES(1),(1); SET CONSTRAINTS unique_pos IMMEDIATE;", error="23505")
-    require(db.sql("SELECT count(*) FROM ranks;"), "0")
+    for boundary in ("COMMIT", "SET CONSTRAINTS unique_pos IMMEDIATE"):
+        with db.session() as c:
+            require(c.run("BEGIN"), "")
+            require(c.outcome("INSERT INTO ranks VALUES(1),(1)"), "00000")
+            require(c.run("SELECT count(*) FROM ranks"), "2")
+            require(c.outcome(boundary), "23505")
+            if boundary != "COMMIT":
+                require(c.outcome("ROLLBACK"), "00000")
+        require(db.sql("SELECT count(*) FROM ranks;"), "0")
+        print("two rows visible before", boundary, "23505, none survived")
 
 
 def routines(db, example):
@@ -115,6 +131,14 @@ def routines(db, example):
     db.sql("CALL record_phases('complete',2);")
     require(db.sql("TABLE progress_event ORDER BY 1,2;"), "complete|1\ncomplete|2\npartial|1")
     print("outer wrapper rolled back, top-level failure left phase 1, success committed both")
+    db.sql(example("routines", "adjustment"))
+    require(db.sql("SELECT post_adjustment(1,10,-3);"), "skipped")
+    require(db.sql("TABLE adjustment;"), "1|base|10")
+    require(db.sql("SELECT post_adjustment(2,20,5);"), "accepted")
+    db.sql("SELECT post_adjustment(1,80,5);", error="23505")
+    db.sql("SELECT post_adjustment(3,-1,5);", error="23514")
+    require(db.sql("TABLE adjustment ORDER BY batch,kind;"), "1|base|10\n2|base|20\n2|extra|5")
+    print("optional rejection retained base, required errors propagated")
 
 
 def triggers(db, example):
@@ -125,8 +149,11 @@ def triggers(db, example):
     db.sql("BEGIN;\n" + upsert + "\nROLLBACK;", user="tariff_writer")
     require(db.sql("SELECT count(*) FROM tariff_change; SELECT count(*) FROM update_batch;"), "0\n0")
     require(db.sql("TABLE tariff ORDER BY id;"), "1|10\n2|\n3|30")
-    db.sql(upsert + "\n" + upsert + "\nUPDATE tariff SET cents=cents;", user="tariff_writer")
-    require(db.sql("SELECT rows_seen FROM update_batch ORDER BY 1;"), "0\n2\n4")
+    for command, counts in [(upsert, "2"), (upsert, "0\n2"),
+                            ("UPDATE tariff SET cents=cents;", "0\n2\n4")]:
+        db.sql(command, user="tariff_writer")
+        require(db.sql("SELECT rows_seen FROM update_batch ORDER BY 1;"), counts)
+        require(db.sql("TABLE tariff_change ORDER BY id;"), "2||20\n3|30|35")
     db.sql("UPDATE tariff SET id=8 WHERE id=1;", user="tariff_writer", error="42501")
     require(db.sql("TABLE tariff ORDER BY id;"), "1|10\n2|20\n3|35\n4|40")
     require(db.sql("TABLE tariff_change ORDER BY id;"), "2||20\n3|30|35")
@@ -134,20 +161,30 @@ def triggers(db, example):
 
 
 def workers(db, example):
+    setup, reconcile = example("jobs", "gaps").split("-- Reconcile")
+    db.sql(setup)
+    require(db.sql(reconcile), "2026-03-08")
+    require(db.sql(reconcile), "")
+    require(db.sql("TABLE closed_day ORDER BY day;"), "2026-03-07\n2026-03-08\n2026-03-09")
+    print("found older missing day, repeat inserted nothing")
     db.sql(example("jobs", "queue"))
-    claim = "SELECT * FROM claim_task('2026-01-01 00:00Z')"
+    claim = "SELECT * FROM claim_task('{}','2026-01-01 00:00Z')"
+    require(db.sql("BEGIN; " + claim.format("aborted") + "; ROLLBACK;"), "1|1")
     with db.session() as a, db.session() as b:
-        require(a.run("BEGIN; " + claim), "1|1")
-        require(b.run("BEGIN; " + claim), "2|1")
-        require(db.sql(claim + ";"), "")
+        require(a.run("BEGIN; " + claim.format("first")), "1|1")
+        require(b.run("BEGIN; " + claim.format("second")), "2|1")
+        require(db.sql(claim.format("busy") + ";"), "")
         require(a.run("COMMIT"), "")
         require(b.run("COMMIT"), "")
-    require(db.sql("SELECT * FROM complete_task(2,1,'2026-01-01 00:00:30Z');"), "2")
-    require(db.sql("SELECT * FROM complete_task(1,1,'2026-01-01 00:01Z');"), "")
-    require(db.sql("SELECT * FROM claim_task('2026-01-01 00:01Z');"), "1|2")
-    require(db.sql("SELECT * FROM complete_task(1,1,'2026-01-01 00:01:01Z');"), "")
+    require(db.sql("SELECT * FROM complete_task(1,'aborted',1,'2026-01-01 00:00:30Z');"), "")
+    require(db.sql("SELECT generation,claim_id,finished_at IS NULL FROM task WHERE id=1;"), "1|first|t")
+    print("rolled-back claim and committed successor both returned 1|1, old claim ID rejected")
+    require(db.sql("SELECT * FROM complete_task(2,'second',1,'2026-01-01 00:00:30Z');"), "2")
+    require(db.sql("SELECT * FROM complete_task(1,'first',1,'2026-01-01 00:01Z');"), "")
+    require(db.sql("SELECT * FROM claim_task('third','2026-01-01 00:01Z');"), "1|2")
+    require(db.sql("SELECT * FROM complete_task(1,'first',1,'2026-01-01 00:01:01Z');"), "")
     require(db.sql("SELECT generation,finished_at IS NULL FROM task WHERE id=1;"), "2|t")
-    require(db.sql("SELECT * FROM complete_task(1,2,'2026-01-01 00:01:01Z');"), "1")
-    require(db.sql("SELECT * FROM complete_task(1,2,'2026-01-01 00:01:02Z');"), "")
+    require(db.sql("SELECT * FROM complete_task(1,'third',2,'2026-01-01 00:01:01Z');"), "1")
+    require(db.sql("SELECT * FROM complete_task(1,'third',2,'2026-01-01 00:01:02Z');"), "")
     require(db.sql("SELECT id,generation,finished_at IS NOT NULL FROM task ORDER BY id;"), "1|2|t\n2|1|t")
     print("distinct claims, empty while busy, expired and stale acknowledgements rejected, replay inert")

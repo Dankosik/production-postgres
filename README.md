@@ -80,7 +80,7 @@ The [harness](tests/lab.py) uses a new network-disabled container, private Unix 
 
 The SQL files are fixture components. Use the runner, especially for the [migration phases](skills/postgres-migration/references/labels.sql) and [two-client schedule](skills/postgres-transaction/references/stock.sql). It separates commits, repeats batches and checks errors, replies and final rows. Running all the phases once as a single migration skips required work.
 
-The [additional checks](tests/advanced.py) include savepoints, cursors, all four requested isolation levels, time boundaries, index definitions, temporal constraints using btree_gist, routine and trigger effects and competing queue workers. The suite needs no running scheduler. It does not exercise a live pg_cron, pgAgent or external destination.
+The [additional checks](tests/advanced.py) compare the four SQL isolation levels and exercise savepoints, cursors, time boundaries, index definitions, temporal constraints using btree_gist, routine and trigger effects and competing queue workers. The suite needs no running scheduler. It does not exercise a live pg_cron, pgAgent or external destination.
 
 The suite checks SQL semantics and controlled histories on this target. It makes no claim about model quality, production throughput, other majors, poolers or managed services. Check the project's actual release and runner before applying advice.
 
