@@ -1,0 +1,8 @@
+# Preserve information before coercion
+
+- For an agreed charge use a bounded exact decimal or integral minor units and a currency with an agreed scale. Specify where rounding happens, whether negatives mean refunds, allowed special values and maximum aggregate size. A constrained numeric can round before a CHECK sees the input. Reject excess scale before that conversion if required. Group by currency or specify the conversion rate and time.
+- A timestamptz is an instant. Keep a region name and local rule for a recurring 09:00 appointment. Decide what to do for a skipped or repeated wall time and which zone defines a reporting date. Specify half-open bounds for adjacent periods if that is the business rule. Test both sides of the boundary.
+- Separate a missing field, explicit JSON null, SQL NULL and an empty collection when they differ. JSONB fits evolving attributes read as a unit. It loses original formatting and duplicate keys. Independent updates, references and stable search keys favor typed columns or child rows. Preserve original bytes separately if they are evidence.
+- For non-overlapping reservations, a non-null range with a GiST exclusion on resource equality and range overlap can arbitrate simultaneous inserts. Check operator classes and permission for btree_gist when needed. Empty and unbounded ranges need explicit policy. For adjacency check the bound convention and canonicalization of discrete ranges.
+
+Test actual coercions, retrieval types and consumer decoding on the target version. A name can tell a reader the units. Only an enforced rule can keep disallowed values out.

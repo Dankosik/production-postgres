@@ -1,0 +1,11 @@
+# Short metadata change or long exclusion?
+
+Check the exact subform in the target manual. In PostgreSQL 18 many ALTER TABLE forms take ACCESS EXCLUSIVE, including simple column addition. Combined subcommands take the strongest required lock until transaction end. Waiting DDL can queue later traffic. Bound lock waits separately from execution and agree on abort conditions. Inspect long transactions, including old snapshots. Budget scans, rewrites, temporary copies, WAL, disk and replica apply.
+
+- On an ordinary table a nonvolatile added default can use metadata for existing rows. A volatile one such as random() requires rewriting. A fast default still takes a lock and assigns the same evaluated value to old rows. It cannot reconstruct historical times. Check casts, generated columns and index rebuilds separately.
+- For enforced CHECK or FK, consider ADD ... NOT VALID then VALIDATE CONSTRAINT in a later transaction. New or touched rows can fail before validation. Check legacy updates first. ADD FOREIGN KEY takes SHARE ROW EXCLUSIVE on both tables. Validation takes SHARE UPDATE EXCLUSIVE on the altered table and an FK also needs ROW SHARE on the referenced side. Separate commits release the stronger lock.
+- PostgreSQL 18 supports a named NOT NULL constraint added NOT VALID. On older targets consider validating a suitable CHECK first, then SET NOT NULL while the proof remains present. Check scan avoidance on that version. Verify validation state and actual rejection. For uniqueness consider building an eligible unique index concurrently before attaching it with a short ALTER. NOT VALID is no general uniqueness mechanism.
+
+## An index name survived failure
+
+For concurrent builds allow multiple scans, waits and extra writes. Run outside a transaction block with a compatible runner. Check partition support and competing builds. After interruption inspect the schema, table, definition, predicate, uniqueness, dependencies, indisready and indisvalid in the catalog. A failed unique build may already affect writers. IF NOT EXISTS only checks the name. A correct valid index may need only runner reconciliation. For invalid or mismatched state decide whether to repair or remove with dependency and locking review, correct the original cause and verify the new build before resuming.
