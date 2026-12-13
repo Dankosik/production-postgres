@@ -8,4 +8,4 @@ A valid status list does not prevent reopening a sealed record. Compare a condit
 
 Walk insert, update, bulk load, repair and restore. Ordinary COPY FROM runs checks and triggers, with restrictions under RLS. A restore may install triggers after data or suppress them. Recheck invariants from restored data and ensure later enforcement is active. State which privileged operations remain trusted. Application validation helps feedback. It covers only the writers passing through it.
 
-Try a wrong-owner reference and a legal sibling in the [studio fixture](integrity.sql). Its constraints protect identity and ownership. Lifecycle permissions are a separate question.
+Try a wrong-owner reference and a legal sibling in the [campus fixture](integrity.sql). Also delete a referenced parent. Check the exact operation and server release before promising a SQLSTATE. PostgreSQL 18 changed a parent-side RESTRICT violation to 23001. Inserting a child with a missing parent still gives 23503. Verify the surviving parent and child in each case.
