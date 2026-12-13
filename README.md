@@ -12,6 +12,13 @@ Five English Agent Skills for PostgreSQL, independent of application language. S
 
 ## Use locally
 
+Clone the repository and enter the distribution root.
+
+```sh
+git clone https://github.com/Dankosik/production-postgres.git
+cd production-postgres
+```
+
 Copy the five sibling directories under [skills](skills) together into a project's skill directory. They share relative references. Only these folders belong on the discovery path. No profile, service, network or database connection is required to read them.
 
 For a host using `.agents/skills`, run this from the distribution root with `project` set to an existing checkout. It checks every name before copying and refuses to replace an existing folder or symlink.
@@ -62,3 +69,7 @@ The [harness](tests/lab.py) uses a new network-disabled container, private Unix 
 The SQL files are fixture components. Use the runner, especially for the [migration phases](skills/postgres-migration/references/labels.sql) and [two-client schedule](skills/postgres-transaction/references/stock.sql). It separates commits, repeats batches and checks errors, replies and final rows. Running all the phases once as a single migration skips required work.
 
 The suite checks SQL semantics and controlled histories on this target. It makes no claim about model quality, production throughput, other majors, poolers or managed services. Check the project's actual release and runner before applying advice.
+
+## License
+
+Copyright © 2026 Dankosik. You may use this project under either the [MIT License](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE).
