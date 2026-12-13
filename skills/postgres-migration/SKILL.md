@@ -10,6 +10,8 @@ Start with the [scope and evidence](../postgres-query/references/decision.md). F
 - Changing representation with overlapping clients? [Authority, backfill and cutover](references/transition.md)
 - Adding a default, constraint or index? [Locks, rewrites and failed builds](references/ddl.md)
 - Could a step be interrupted or irreversible? [Runner and recovery](references/recovery.md)
+- Changing a stored routine or trigger? [Dependent objects and callers](../postgres-routines/references/contract.md)
+- Can overlapping workers or a missed run leave holes? [Jobs and recovery](../postgres-jobs/SKILL.md)
 
 For each material commit identify the authoritative representation, compatible clients, locks and work, observable completion, residue on interruption and the safe next action. Rehearse the risky boundary on populated disposable data with a competing writer and a restart. Separate local proof from production volume and provider assumptions.
 

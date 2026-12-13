@@ -1,0 +1,6 @@
+interface:
+  display_name: "PostgreSQL Jobs"
+  short_description: "Plan schedules, queue ownership and recovery"
+  default_prompt: "Use $postgres-jobs to check which scheduled effects are still owed and how workers recover safely."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "PostgreSQL Routines"
+  short_description: "Design functions, procedures and trigger behavior"
+  default_prompt: "Use $postgres-routines to check the effects, callers and transaction boundaries of this PostgreSQL routine."
+policy:
+  allow_implicit_invocation: true

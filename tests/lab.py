@@ -71,6 +71,15 @@ class Session:
         self.send(statement)
         return self.read()
 
+    def outcome(self, statement):
+        """One statement, including a possible rejection, on the same connection."""
+        self.proc.stdin.write(("\\set ON_ERROR_STOP off\n" + statement +
+                               ";\n\\echo state :SQLSTATE\n\\set ON_ERROR_STOP on\n"
+                               "\\echo __end__\n").encode())
+        fields = re.findall(r"^state ([0-9A-Z]{5})$", self.read(), re.M)
+        require(len(fields), 1)
+        return fields[0]
+
     def __enter__(self):
         return self
 
@@ -109,7 +118,7 @@ def cluster():
         server = Server(docker, cid)
         require(sp.check_output([*docker, "inspect", "-f", "{{.HostConfig.NetworkMode}}",
                                  cid], text=True).strip(), "none")
-        for _ in range(80):
+        for _ in range(160):
             if sp.run([*server.prefix, "sh", "-c",
                        'test "$(cat /proc/1/comm)" = postgres && pg_isready -q -h /var/run/postgresql'],
                       timeout=5).returncode == 0:

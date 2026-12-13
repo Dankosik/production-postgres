@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 from time import monotonic
 from lab import cluster, require
+from advanced import snapshots, cursors, expressions, constraints, routines, triggers, workers
 
 ROOT = Path(__file__).resolve().parents[1] / "skills"
 seen = set()
@@ -57,8 +58,8 @@ def totals(db):
     print("caught extra duplicate and order-only mutation")
 
     # A single paid order cannot distinguish partitioned from global ranking.
-    db.sql("INSERT INTO payment VALUES (5,3,10,'captured');")
-    for name, result in [("presence", "1\n3"), ("latest", "1|2\n3|5")]:
+    db.sql("INSERT INTO payment VALUES (5,3,10,'captured'),(6,1,1,'captured');")
+    for name, result in [("presence", "1\n3"), ("latest", "1|6\n3|5")]:
         left, right, end = example("query", name).split(";")
         require(end, "")
         for statement in (left, right):
@@ -67,8 +68,8 @@ def totals(db):
         SELECT order_id, id, row_number() OVER (ORDER BY id DESC) AS position
         FROM captured
     ) AS numbered WHERE position=1 ORDER BY order_id;"""
-    require(db.sql(global_rank),"3|5")
-    print("caught missing partition: expected 1|2 and 3|5, got 3|5")
+    require(db.sql(global_rank),"1|6")
+    print("caught missing partition: expected 1|6 and 3|5, got 1|6")
 
 
 def integrity(db):
@@ -190,5 +191,8 @@ if __name__ == "__main__":
         for check in (totals,integrity,race,roles,migrate):
             check(server)
             print("PASS",check.__name__,flush=True)
+        for check in (snapshots, cursors, expressions, constraints, routines, triggers, workers):
+            check(server, example)
+            print("PASS", check.__name__, flush=True)
         require(seen,set(ROOT.rglob("*.sql")))
         print("PASS all",len(seen),"SQL files")

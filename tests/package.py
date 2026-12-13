@@ -4,7 +4,7 @@ import re
 
 root = Path(__file__).resolve().parents[1]
 skills = root / "skills"
-names = {"postgres-" + n for n in ("schema", "query", "transaction", "migration", "review")}
+names = {"postgres-" + n for n in ("schema", "query", "transaction", "migration", "review", "routines", "jobs")}
 
 
 def check(condition, location):

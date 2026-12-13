@@ -10,4 +10,4 @@ For the first two orders expect (1,120,100) and (2,70,0). Add equal amounts with
 
 Choose the parent page before child work only when totals cannot change membership or ordering. For latest first with non-null keys, order by created_at DESC, id DESC and seek strictly below the last pair. Keep the same filters and comparison semantics. Mixed directions, NULL placement and collations need matching cursor logic. Order the outer result explicitly. Check tied values across a page boundary and the complete returned sequence.
 
-A cursor bounds position. Across snapshots an updated key can move past it twice or disappear. Decide whether callers want a live feed or a stable export. For the latter consider a bounded consistent snapshot or a frozen export including values. Retaining a snapshot has a vacuum cost. Freezing only IDs does not freeze attributes.
+A page token bounds position. Across snapshots an updated key can move past it twice or disappear. For a stable export or SQL DECLARE see [cursor lifetime and restart](cursors.md).
