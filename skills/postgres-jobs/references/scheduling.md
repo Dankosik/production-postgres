@@ -11,7 +11,7 @@ A scheduled attempt can fail, run late or do nothing successfully. Record the re
 
 ## Make missing periods visible
 
-Choose a zone and define each civil period with [independent calendar boundaries](../../postgres-query/references/expressions.md). Handle a skipped or repeated local time and late input. Persist a stable, non-null business identity such as account, settlement kind and local date. Use the same identity across catch-up, manual retries and the normal schedule. Keep the per-attempt claim ID separate. Define how a correction differs from replay.
+Choose a zone and define each civil period with [independent calendar boundaries](../../postgres-query/references/time.md). Handle a skipped or repeated local time and late input. Persist a stable, non-null business identity such as account, settlement kind and local date. Use the same identity across catch-up, manual retries and the normal schedule. Keep the per-attempt claim ID separate. Define how a correction differs from replay.
 
 Compare expected periods with durable **completed** results. A unique pending row alone can strand work after a crash. Bound the backlog per pass, preserve ordering when required and rediscover holes, including in-flight work past its lease. For external delivery separate calculation from publication and [reconcile the destination](ownership.md).
 

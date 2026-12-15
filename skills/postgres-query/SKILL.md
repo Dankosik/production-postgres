@@ -9,7 +9,8 @@ Start with the [scope and evidence](references/decision.md). Read the consumer a
 
 - Two independent child sets, missing matches or tied values? [Counting facts and preserving order](references/rows.md)
 - Streaming a result, fetching in batches or restarting an export? [Cursors and delivery](references/cursors.md)
-- Can a built-in expression change a type, discard a null or move a calendar boundary? [Functions and operators](references/expressions.md)
+- Can a function change a type, discard a null or change peers? [Expressions](references/expressions.md)
+- Which day or clock applies? [Time boundaries](references/time.md)
 - Choosing a subquery, view, CTE, existence test or window? [Reading a query through its next edit](references/shape.md)
 - Updating from another table, upserting or interpreting zero affected rows? [Write results](references/writes.md)
 - Comparing access paths, a slow statement or a proposed index? [Work per call and per write](references/access.md)
