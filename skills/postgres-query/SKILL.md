@@ -17,6 +17,6 @@ Start with the [scope and evidence](references/decision.md). Read the consumer a
 - Which index method supports this operator and order? [Access methods](references/methods.md)
 - Could another client change the answer before the effect? [Transaction](../postgres-transaction/SKILL.md)
 
-Follow one distinguishing input through each join, filter, grouping, window and limit. Name the key at which a new join could multiply a fact. Keep one owner for a repeated policy. A future reader should see which facts qualify and at what point the result reaches its promised grain.
+Follow one distinguishing input through each join, filter, grouping, window and limit. Name the key at which a new join could multiply a fact. Name the stage where rows reach the promised grain. A maintainer changing eligibility or a calculation should see which totals must follow. Give each shared rule one owner. Keep independent policies separate even when their filters or formulas coincide today.
 
 Check the returned rows against an independent expectation with duplicates intact. Check order separately when promised. Preserve a correct query when a rewrite buys no clarity or measured benefit.
